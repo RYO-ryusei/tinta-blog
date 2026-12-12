@@ -10,7 +10,7 @@ from flask_login import (LoginManager, UserMixin, login_user, logout_user,
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "cambia-esto-por-una-clave-secreta"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "cambia-esto-por-una-clave-secreta")
 app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("BLOG_DB", "sqlite:///blog_v2.db")
 app.config["BLOG_NAME"] = "Tinta"                      # <- cambia el nombre aquí
 app.config["BLOG_TAGLINE"] = "Escribe, comparte, inspira"    # <- y el eslogan
@@ -460,7 +460,9 @@ def init_db():
     db.session.commit()
 
 
+# Crea tablas y categorías al importar la app (así también funciona en un servidor)
+with app.app_context():
+    init_db()
+
 if __name__ == "__main__":
-    with app.app_context():
-        init_db()
     app.run(debug=True)
