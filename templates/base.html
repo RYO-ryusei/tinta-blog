@@ -67,6 +67,10 @@
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
     {% endwith %}
+    {% if current_user.is_authenticated and mail_on and not current_user.email_verified and not current_user.is_admin %}
+    <div class="flash error verify-banner">Tu correo aún no está verificado. Revisa tu bandeja de entrada o
+      <form method="post" action="{{ url_for('resend_verification') }}"><button class="link-btn">reenvía el correo</button></form>.</div>
+    {% endif %}
     {% set show_right = request.endpoint in ('index', 'category', 'categories', 'post_detail', 'profile') %}
     <div class="layout {{ 'with-right' if show_right }} {{ 'wide' if request.endpoint == 'admin' }}">
       <div class="main-col">{% block content %}{% endblock %}</div>

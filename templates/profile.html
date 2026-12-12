@@ -4,16 +4,14 @@
 {% block content %}
 <section class="card profile-head">
   <div class="banner" style="background:linear-gradient(135deg,{{ user.avatar_color }},#0b0b0d)"></div>
-  <div class="profile-main">
-    {{ avatar(user, 92) }}
-    <div class="profile-text">
-      <h1>{{ user.name }} {% if user.is_admin %}<span class="pill">Admin</span>{% endif %}</h1>
-      <p class="muted">@{{ user.username }} · Miembro desde {{ user.created_at|fecha }}</p>
-      <p>{{ user.bio or 'Esta persona aún no ha escrito su biografía.' }}</p>
-      <div class="stats">
-        <span><strong>{{ posts|length }}</strong> posts</span>
-        <span><strong>{{ user.comments|length }}</strong> comentarios</span>
-      </div>
+  <div class="profile-center">
+    {{ avatar(user, 100) }}
+    <h1>{{ user.name }} {% if user.is_admin %}<span class="pill on">Admin</span>{% endif %}</h1>
+    <p class="muted">@{{ user.username }} · Miembro desde {{ user.created_at|fecha }}</p>
+    <p class="bio">{{ user.bio or 'Esta persona aún no ha escrito su biografía.' }}</p>
+    <div class="stats">
+      <span><strong>{{ posts|length }}</strong> posts</span>
+      <span><strong>{{ user.comments|length }}</strong> comentarios</span>
     </div>
     {% if current_user.is_authenticated and current_user.id == user.id %}
       <a class="btn ghost" href="{{ url_for('edit_profile') }}">{{ icon('edit', 16) }} Editar perfil</a>
@@ -25,10 +23,11 @@
 <div class="grid">
 {% for post in posts %}
   <article class="card post-card">
+    {% if post.cover_file %}<img class="cover" src="{{ url_for('static', filename='uploads/covers/' ~ post.cover_file) }}" alt="">{% endif %}
     <div class="post-top">{{ badge(post.category) }}<span class="muted small">{{ icon('calendar', 14) }} {{ post.created_at|fecha }}</span></div>
     <h2><a href="{{ url_for('post_detail', post_id=post.id) }}">{{ post.title }}</a></h2>
     <p>{{ post.excerpt }}</p>
-    <div class="post-meta"><span class="muted small">{{ icon('message', 14) }} {{ post.comments|length }} · {{ post.read_time }} min</span></div>
+    <div class="post-meta"><a class="small cm" href="{{ url_for('post_detail', post_id=post.id) }}#comentarios">{{ icon('message', 14) }} {{ post.comments|length }} comentarios · {{ post.read_time }} min</a></div>
   </article>
 {% else %}
   <div class="card empty"><p class="muted">Todavía no hay publicaciones.</p></div>

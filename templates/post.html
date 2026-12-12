@@ -3,6 +3,7 @@
 {% block title %}{{ post.title }} · {{ blog_name }}{% endblock %}
 {% block content %}
 <article class="card article">
+  {% if post.cover_file %}<img class="cover-lg" src="{{ url_for('static', filename='uploads/covers/' ~ post.cover_file) }}" alt="">{% endif %}
   <div class="post-top">{{ badge(post.category) }}<span class="muted small">{{ icon('calendar', 14) }} {{ post.created_at|fecha }} · {{ post.read_time }} min de lectura</span></div>
   <h1>{{ post.title }}</h1>
   <a class="author big" href="{{ url_for('profile', username=post.author.username) }}">{{ avatar(post.author, 40) }}

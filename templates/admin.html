@@ -32,15 +32,17 @@
 <section class="card">
   <h3>Usuarios</h3>
   <div class="table-wrap"><table>
-    <tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Posts</th><th></th></tr>
+    <tr><th>Usuario</th><th>Correo</th><th>Verificado</th><th>Rol</th><th>Posts</th><th></th></tr>
     {% for u in users %}
     <tr>
       <td><a href="{{ url_for('profile', username=u.username) }}">{{ u.username }}</a></td>
       <td>{{ u.email }}</td>
+      <td>{{ '✓' if u.email_verified else 'Pendiente' }}</td>
       <td><span class="pill {{ 'on' if u.is_admin }}">{{ u.role }}</span></td>
       <td>{{ u.posts|length }}</td>
       <td class="actions">
         {% if u.id != current_user.id %}
+        {% if not u.email_verified %}<form method="post" action="{{ url_for('admin_verify_user', user_id=u.id) }}"><button class="btn ghost sm">Verificar</button></form>{% endif %}
         <form method="post" action="{{ url_for('toggle_role', user_id=u.id) }}"><button class="btn ghost sm">{{ 'Quitar admin' if u.is_admin else 'Hacer admin' }}</button></form>
         <form method="post" action="{{ url_for('delete_user', user_id=u.id) }}" onsubmit="return confirm('¿Eliminar usuario y todos sus posts?')"><button class="btn danger sm">{{ icon('trash', 14) }}</button></form>
         {% else %}<span class="muted small">(tú)</span>{% endif %}

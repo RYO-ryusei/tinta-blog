@@ -26,7 +26,11 @@
 <svg class="ic" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{{ ICONS[name]|safe }}</svg>
 {%- endmacro %}
 {% macro avatar(user, size=40) -%}
+{% if user.avatar_file -%}
+<img class="avatar" src="{{ url_for('static', filename='uploads/avatars/' ~ user.avatar_file) }}" alt="{{ user.name }}" style="width:{{ size }}px;height:{{ size }}px">
+{%- else -%}
 <span class="avatar" style="width:{{ size }}px;height:{{ size }}px;background:{{ user.avatar_color }};font-size:{{ (size * 0.42)|round|int }}px">{{ user.initial }}</span>
+{%- endif %}
 {%- endmacro %}
 {% macro badge(cat) -%}
 {% if cat %}<a class="badge" href="{{ url_for('category', cat_id=cat.id) }}" style="background:{{ cat.color }}22;color:{{ cat.color }}">{{ cat.name }}</a>{% endif %}

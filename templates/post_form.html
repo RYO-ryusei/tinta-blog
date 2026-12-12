@@ -2,7 +2,7 @@
 {% block title %}{{ 'Editar post' if post else 'Nuevo post' }} · {{ blog_name }}{% endblock %}
 {% block content %}
 <header class="page-head"><div><h1>{{ 'Editar post' if post else 'Nuevo post' }}</h1><p class="muted">Comparte lo que quieras con la comunidad</p></div></header>
-<form method="post" class="card form">
+<form method="post" enctype="multipart/form-data" class="card form">
   <label>Título <input name="title" value="{{ post.title if post else '' }}" maxlength="200" required></label>
   <label>Categoría
     <select name="category_id">
@@ -12,6 +12,15 @@
       {% endfor %}
     </select>
   </label>
+  <div class="photo-col">
+    <span class="label-text">Portada (opcional)</span>
+    {% if post and post.cover_file %}
+      <img class="cover-preview" src="{{ url_for('static', filename='uploads/covers/' ~ post.cover_file) }}" alt="Portada actual">
+      <label class="check"><input type="checkbox" name="remove_cover" value="1"> Quitar la portada actual</label>
+    {% endif %}
+    <input type="file" name="cover" accept="image/png,image/jpeg,image/webp">
+    <small class="muted">JPG, PNG o WebP · máx. 5 MB</small>
+  </div>
   <label>Contenido <textarea name="content" rows="14" required>{{ post.content if post else '' }}</textarea></label>
   <div class="actions"><button class="btn">Guardar</button><a class="btn ghost" href="{{ url_for('index') }}">Cancelar</a></div>
 </form>

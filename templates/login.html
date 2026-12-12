@@ -5,9 +5,12 @@
   <h1>Bienvenido de nuevo</h1>
   <p class="muted">Inicia sesión para publicar y comentar.</p>
   <form method="post" class="card form">
-    <label>Usuario <input name="username" autofocus required></label>
+    <label>Usuario <input name="username" value="{{ username or '' }}" autofocus required></label>
     <label>Contraseña <input name="password" type="password" required></label>
     <button class="btn">Entrar</button>
+    {% if unverified %}
+    <button class="btn ghost" name="resend" value="1">Reenviar correo de verificación</button>
+    {% endif %}
     <p class="muted small center">¿No tienes cuenta? <a href="{{ url_for('register') }}">Crea tu perfil</a></p>
   </form>
 </div>

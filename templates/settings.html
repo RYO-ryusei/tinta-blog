@@ -6,6 +6,7 @@
 
 <section class="card form">
   <h3>Correo electrónico</h3>
+  {% if mail_on %}<p class="small {{ 'muted' if current_user.email_verified else '' }}">{{ '✓ Correo verificado' if current_user.email_verified else 'Pendiente de verificación: revisa tu bandeja de entrada.' }}</p>{% endif %}
   <form method="post" action="{{ url_for('change_email') }}" class="inline-form">
     <input name="email" type="email" value="{{ current_user.email }}" required>
     <button class="btn">Actualizar</button>

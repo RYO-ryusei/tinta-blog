@@ -175,6 +175,41 @@ th{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.
 .stats-row{display:flex;justify-content:space-around;text-align:center}
 .stats-row strong{display:block;font-family:var(--serif);font-weight:600;font-size:1.4rem;line-height:1.2}
 
+/* ===== AJUSTES: tarjetas clicables, centrado, verificación ===== */
+.post-card{cursor:pointer}
+.post-card h2 a::after{content:"";position:absolute;inset:0;z-index:1}
+.post-card .badge,.post-card .author,.post-card .cm{position:relative;z-index:2}
+.cm{color:var(--muted)}.cm:hover{color:var(--accent)}
+
+.layout:not(.with-right):not(.wide){max-width:720px}
+.layout:not(.with-right):not(.wide) .page-head{flex-direction:column;align-items:center;text-align:center}
+.form,.card.form{max-width:none}
+.card.form .actions{justify-content:center}
+.auth h1,.auth>p{text-align:center}
+
+.profile-center{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 28px 30px;margin-top:-54px}
+.profile-center .avatar{border:5px solid var(--card)}
+.profile-center h1{margin:12px 0 2px}
+.profile-center p{margin:2px 0}
+.profile-center .bio{max-width:520px;margin:12px 0 16px;color:var(--text)}
+.profile-center .stats{justify-content:center;margin-bottom:18px}
+.section-title{text-align:center}
+
+.verify-banner{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.verify-banner form{display:inline;margin:0}
+.link-btn{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;font-weight:700;padding:0}
+
+/* ===== FOTOS ===== */
+img.avatar{display:inline-block;object-fit:cover;background:var(--border)}
+.photo-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.photo-row>div,.photo-col{display:flex;flex-direction:column;gap:6px}
+input[type=file]{padding:9px;cursor:pointer}
+input[type=checkbox]{width:auto}
+.check{flex-direction:row;align-items:center;gap:8px;font-weight:500}
+.cover{display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 16px;height:190px;object-fit:cover}
+.article .cover-lg{display:block;width:calc(100% + 48px);max-width:none;margin:-24px -24px 20px;max-height:400px;object-fit:cover;border-radius:var(--r) var(--r) 0 0}
+.cover-preview{max-width:100%;max-height:180px;border-radius:12px;object-fit:cover;border:1px solid var(--border)}
+
 /* ===== MÓVIL ===== */
 @media(max-width:1350px){.layout.with-right{grid-template-columns:minmax(0,1fr)}.right{display:none}}
 @media(max-width:900px){
