@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, avatar, badge %}
+{% block content %}
+<header class="page-head">
+  <div><h1>{{ title }}</h1><p class="muted">{{ subtitle }}</p></div>
+  <form class="search" method="get">{{ icon('search', 16) }}<input name="q" value="{{ q }}" placeholder="Buscar posts..."></form>
+</header>
+
+<div class="chips">
+  <a class="chip {{ 'active' if not active_cat }}" href="{{ url_for('index') }}">Todas</a>
+  {% for c in all_categories %}
+    <a class="chip {{ 'active' if active_cat and active_cat.id == c.id }}" href="{{ url_for('category', cat_id=c.id) }}">{{ c.name }}</a>
+  {% endfor %}
+</div>
+
+{% if q %}<p class="muted">Resultados para “{{ q }}”: {{ posts.total }}</p>{% endif %}
+
+<div class="grid">
+{% for post in posts.items %}
+  <article class="card post-card">
+    <div class="post-top">{{ badge(post.category) }}<span class="muted small">{{ icon('calendar', 14) }} {{ post.created_at|fecha }}</span></div>
+    <h2><a href="{{ url_for('post_detail', post_id=post.id) }}">{{ post.title }}</a></h2>
+    <p>{{ post.excerpt }}</p>
+    <div class="post-meta">
+      <a class="author" href="{{ url_for('profile', username=post.author.username) }}">{{ avatar(post.author, 28) }} {{ post.author.name }}</a>
+      <span class="muted small">{{ icon('message', 14) }} {{ post.comments|length }} · {{ post.read_time }} min</span>
+    </div>
+  </article>
+{% else %}
+  <div class="card empty">
+    <h3>Aquí no hay posts todavía</h3>
+    <p class="muted">Sé la primera persona en publicar algo.</p>
+    <a class="btn" href="{{ url_for('create_post') }}">{{ icon('plus', 16) }} Crear post</a>
+  </div>
+{% endfor %}
+</div>
+
+{% if posts.pages > 1 %}
+<div class="pager">
+  {% if posts.has_prev %}<a class="btn ghost" href="{{ url_for(request.endpoint, page=posts.prev_num, q=q, **(request.view_args or {})) }}">← Anterior</a>{% else %}<span></span>{% endif %}
+  <span class="muted">Página {{ posts.page }} de {{ posts.pages }}</span>
+  {% if posts.has_next %}<a class="btn ghost" href="{{ url_for(request.endpoint, page=posts.next_num, q=q, **(request.view_args or {})) }}">Siguiente →</a>{% else %}<span></span>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Categorías · {{ blog_name }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Categorías</h1><p class="muted">Explora los temas del blog</p></div></header>
+<div class="grid">
+  {% for c in all_categories %}
+  <a class="card cat-card" href="{{ url_for('category', cat_id=c.id) }}" style="--c:{{ c.color }}">
+    <span class="cat-icon" style="background:{{ c.color }}22;color:{{ c.color }}">{{ icon('tag', 22) }}</span>
+    <h3>{{ c.name }}</h3>
+    <p class="muted">{{ c.posts|length }} publicaciones</p>
+  </a>
+  {% else %}
+  <div class="card empty"><p class="muted">Aún no hay categorías.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}

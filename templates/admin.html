@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}Admin · {{ blog_name }}{% endblock %}
+{% block content %}
+<header class="page-head"><div><h1>Panel de administración</h1><p class="muted">Gestiona usuarios, posts y categorías</p></div></header>
+
+<div class="stat-grid">
+  <div class="card stat">{{ icon('users', 24) }}<strong>{{ stats.users }}</strong><span class="muted">Usuarios</span></div>
+  <div class="card stat">{{ icon('file', 24) }}<strong>{{ stats.posts }}</strong><span class="muted">Posts</span></div>
+  <div class="card stat">{{ icon('message', 24) }}<strong>{{ stats.comments }}</strong><span class="muted">Comentarios</span></div>
+  <div class="card stat">{{ icon('tag', 24) }}<strong>{{ stats.categories }}</strong><span class="muted">Categorías</span></div>
+</div>
+
+<section class="card" id="categorias">
+  <h3>Categorías</h3>
+  <form method="post" action="{{ url_for('add_category') }}" class="inline-form">
+    <input name="name" placeholder="Nueva categoría" maxlength="40" required>
+    <div class="swatches small">
+      {% for c in colors %}<label class="swatch"><input type="radio" name="color" value="{{ c }}" {{ 'checked' if loop.first }}><span style="background:{{ c }}"></span></label>{% endfor %}
+    </div>
+    <button class="btn">Agregar</button>
+  </form>
+  <div class="chips">
+    {% for c in all_categories %}
+    <form method="post" action="{{ url_for('delete_category', cat_id=c.id) }}" onsubmit="return confirm('¿Eliminar la categoría {{ c.name }}?')">
+      <button class="chip del" style="background:{{ c.color }}22;color:{{ c.color }}">{{ c.name }} ({{ c.posts|length }}) ✕</button>
+    </form>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h3>Usuarios</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Usuario</th><th>Correo</th><th>Rol</th><th>Posts</th><th></th></tr>
+    {% for u in users %}
+    <tr>
+      <td><a href="{{ url_for('profile', username=u.username) }}">{{ u.username }}</a></td>
+      <td>{{ u.email }}</td>
+      <td><span class="pill {{ 'on' if u.is_admin }}">{{ u.role }}</span></td>
+      <td>{{ u.posts|length }}</td>
+      <td class="actions">
+        {% if u.id != current_user.id %}
+        <form method="post" action="{{ url_for('toggle_role', user_id=u.id) }}"><button class="btn ghost sm">{{ 'Quitar admin' if u.is_admin else 'Hacer admin' }}</button></form>
+        <form method="post" action="{{ url_for('delete_user', user_id=u.id) }}" onsubmit="return confirm('¿Eliminar usuario y todos sus posts?')"><button class="btn danger sm">{{ icon('trash', 14) }}</button></form>
+        {% else %}<span class="muted small">(tú)</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table></div>
+</section>
+
+<section class="card">
+  <h3>Todos los posts</h3>
+  <div class="table-wrap"><table>
+    <tr><th>Título</th><th>Autor</th><th>Categoría</th><th>Fecha</th><th></th></tr>
+    {% for p in posts %}
+    <tr>
+      <td><a href="{{ url_for('post_detail', post_id=p.id) }}">{{ p.title }}</a></td>
+      <td>{{ p.author.username }}</td>
+      <td>{{ p.category.name if p.category else '—' }}</td>
+      <td>{{ p.created_at|fecha }}</td>
+      <td class="actions">
+        <a class="btn ghost sm" href="{{ url_for('edit_post', post_id=p.id) }}">{{ icon('edit', 14) }}</a>
+        <form method="post" action="{{ url_for('delete_post', post_id=p.id) }}" onsubmit="return confirm('¿Eliminar este post?')"><button class="btn danger sm">{{ icon('trash', 14) }}</button></form>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="5" class="muted">Sin posts.</td></tr>{% endfor %}
+  </table></div>
+</section>
+{% endblock %}

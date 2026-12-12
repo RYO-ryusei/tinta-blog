@@ -1,0 +1,136 @@
+{% from "_macros.html" import icon, avatar %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ blog_name }}{% endblock %}</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23e6c875'/%3E%3Cstop offset='1' stop-color='%23b88a2a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Cpath d='M16 6c4.4 5.4 7.4 9 7.4 12.6a7.4 7.4 0 0 1-14.8 0C8.6 15 11.6 11.4 16 6z' fill='%2317130a'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <script>try{var t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="topbar">
+    <button class="icon-btn" onclick="toggleSidebar()" aria-label="Menú">{{ icon('menu', 22) }}</button>
+    <a class="topbar-brand" href="{{ url_for('index') }}">{{ blog_name }}</a>
+  </div>
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="logo">{{ icon('drop', 24) }}</span>
+      <span><strong>{{ blog_name }}</strong><small>{{ blog_tagline }}</small></span>
+    </a>
+
+    <nav>
+      <p class="nav-label">Explorar</p>
+      <a class="nav-link {{ 'active' if request.endpoint == 'index' }}" href="{{ url_for('index') }}">{{ icon('home') }} Inicio</a>
+      <a class="nav-link {{ 'active' if request.endpoint in ('categories', 'category') }}" href="{{ url_for('categories') }}">{{ icon('tag') }} Categorías</a>
+      {% for c in all_categories[:6] %}
+        <a class="nav-sub" href="{{ url_for('category', cat_id=c.id) }}"><i style="background:{{ c.color }}"></i>{{ c.name }}</a>
+      {% endfor %}
+      {% if current_user.is_authenticated %}
+        <a class="nav-link {{ 'active' if request.endpoint in ('create_post', 'edit_post') }}" href="{{ url_for('create_post') }}">{{ icon('plus') }} Nuevo post</a>
+
+        <p class="nav-label">Mi cuenta</p>
+        <a class="nav-link {{ 'active' if request.endpoint == 'profile' and request.view_args.get('username') == current_user.username }}" href="{{ url_for('profile', username=current_user.username) }}">{{ icon('user') }} Mi perfil</a>
+        <a class="nav-link {{ 'active' if request.endpoint == 'edit_profile' }}" href="{{ url_for('edit_profile') }}">{{ icon('edit') }} Editar perfil</a>
+        <a class="nav-link {{ 'active' if request.endpoint == 'settings' }}" href="{{ url_for('settings') }}">{{ icon('settings') }} Configuración</a>
+        {% if current_user.is_admin %}
+          <p class="nav-label">Administración</p>
+          <a class="nav-link {{ 'active' if request.endpoint == 'admin' }}" href="{{ url_for('admin') }}">{{ icon('shield') }} Panel admin</a>
+        {% endif %}
+      {% else %}
+        <p class="nav-label">Cuenta</p>
+        <a class="nav-link {{ 'active' if request.endpoint == 'register' }}" href="{{ url_for('register') }}">{{ icon('user-plus') }} Crear perfil</a>
+        <a class="nav-link {{ 'active' if request.endpoint == 'login' }}" href="{{ url_for('login') }}">{{ icon('log-in') }} Iniciar sesión</a>
+      {% endif %}
+    </nav>
+
+    <div class="side-footer">
+      <button class="nav-link theme-btn" onclick="toggleTheme()">{{ icon('moon') }} Modo oscuro</button>
+      {% if current_user.is_authenticated %}
+        <div class="user-card">
+          <a href="{{ url_for('profile', username=current_user.username) }}" class="user-info">
+            {{ avatar(current_user, 38) }}
+            <span><strong>{{ current_user.name }}</strong><small>@{{ current_user.username }}{% if current_user.is_admin %} · admin{% endif %}</small></span>
+          </a>
+          <a class="icon-btn" href="{{ url_for('logout') }}" title="Cerrar sesión">{{ icon('log-out') }}</a>
+        </div>
+      {% endif %}
+    </div>
+  </aside>
+
+  <main class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+    {% endwith %}
+    {% set show_right = request.endpoint in ('index', 'category', 'categories', 'post_detail', 'profile') %}
+    <div class="layout {{ 'with-right' if show_right }} {{ 'wide' if request.endpoint == 'admin' }}">
+      <div class="main-col">{% block content %}{% endblock %}</div>
+
+      {% if show_right %}
+      {% set rd = right_data() %}
+      <aside class="right">
+        <div class="cta-card">
+          <span class="cta-icon">{{ icon('drop', 22) }}</span>
+          <h3>Comparte tu historia</h3>
+          <p>Cada idea cuenta. Escribe algo hoy y deja tu huella en {{ blog_name }}.</p>
+          {% if current_user.is_authenticated %}
+            <a class="btn light" href="{{ url_for('create_post') }}">{{ icon('edit', 16) }} Escribir un post</a>
+          {% else %}
+            <a class="btn light" href="{{ url_for('register') }}">{{ icon('user-plus', 16) }} Crear mi perfil</a>
+          {% endif %}
+        </div>
+
+        <section class="card widget">
+          <h4>{{ icon('trending', 17) }} Populares</h4>
+          {% for p in rd.popular %}
+          <a class="pop" href="{{ url_for('post_detail', post_id=p.id) }}">
+            <span class="num">{{ loop.index }}</span>
+            <span><strong>{{ p.title }}</strong><small>{{ p.comments|length }} comentarios · {{ p.author.name }}</small></span>
+          </a>
+          {% else %}<p class="muted small">Aún no hay posts.</p>{% endfor %}
+        </section>
+
+        <section class="card widget">
+          <h4>{{ icon('award', 17) }} Autores destacados</h4>
+          {% for u in rd.authors %}
+          <a class="mini-user" href="{{ url_for('profile', username=u.username) }}">
+            {{ avatar(u, 34) }}
+            <span><strong>{{ u.name }}</strong><small>{{ u.posts|length }} posts</small></span>
+          </a>
+          {% else %}<p class="muted small">Aún no hay autores.</p>{% endfor %}
+        </section>
+
+        <section class="card widget">
+          <h4>{{ icon('message', 17) }} Comentarios recientes</h4>
+          {% for c in rd.recent %}
+          <a class="rc" href="{{ url_for('post_detail', post_id=c.post_id) }}#comentarios">
+            <strong>{{ c.author.name }}</strong> en <em>{{ c.post.title[:32] }}</em>
+            <small>“{{ c.content[:60] }}{{ '…' if c.content|length > 60 }}”</small>
+          </a>
+          {% else %}<p class="muted small">Sin comentarios todavía.</p>{% endfor %}
+        </section>
+
+        <section class="card widget stats-row">
+          <div><strong>{{ rd.stats.posts }}</strong><small>posts</small></div>
+          <div><strong>{{ rd.stats.users }}</strong><small>miembros</small></div>
+          <div><strong>{{ rd.stats.comments }}</strong><small>comentarios</small></div>
+        </section>
+      </aside>
+      {% endif %}
+    </div>
+  </main>
+
+  <script>
+    function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('show');}
+    function toggleTheme(){
+      var d=document.documentElement,n=d.getAttribute('data-theme')==='dark'?'light':'dark';
+      d.setAttribute('data-theme',n);try{localStorage.setItem('theme',n);}catch(e){}
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión · {{ blog_name }}{% endblock %}
+{% block content %}
+<div class="auth">
+  <h1>Bienvenido de nuevo</h1>
+  <p class="muted">Inicia sesión para publicar y comentar.</p>
+  <form method="post" class="card form">
+    <label>Usuario <input name="username" autofocus required></label>
+    <label>Contraseña <input name="password" type="password" required></label>
+    <button class="btn">Entrar</button>
+    <p class="muted small center">¿No tienes cuenta? <a href="{{ url_for('register') }}">Crea tu perfil</a></p>
+  </form>
+</div>
+{% endblock %}

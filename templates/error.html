@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card empty"><h1 class="big-code">{{ code }}</h1><p class="muted">{{ msg }}</p>
+<a class="btn" href="{{ url_for('index') }}">Volver al inicio</a></div>
+{% endblock %}

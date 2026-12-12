@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon, avatar, badge %}
+{% block title %}{{ post.title }} · {{ blog_name }}{% endblock %}
+{% block content %}
+<article class="card article">
+  <div class="post-top">{{ badge(post.category) }}<span class="muted small">{{ icon('calendar', 14) }} {{ post.created_at|fecha }} · {{ post.read_time }} min de lectura</span></div>
+  <h1>{{ post.title }}</h1>
+  <a class="author big" href="{{ url_for('profile', username=post.author.username) }}">{{ avatar(post.author, 40) }}
+    <span><strong>{{ post.author.name }}</strong><small class="muted">@{{ post.author.username }}</small></span></a>
+  <div class="body">{{ post.content }}</div>
+
+  {% if current_user.is_authenticated and (current_user.id == post.user_id or current_user.is_admin) %}
+  <div class="actions">
+    <a class="btn ghost" href="{{ url_for('edit_post', post_id=post.id) }}">{{ icon('edit', 16) }} Editar</a>
+    <form method="post" action="{{ url_for('delete_post', post_id=post.id) }}" onsubmit="return confirm('¿Eliminar este post?')">
+      <button class="btn danger">{{ icon('trash', 16) }} Eliminar</button>
+    </form>
+  </div>
+  {% endif %}
+</article>
+
+<section class="card" id="comentarios">
+  <h3>{{ icon('message', 20) }} Comentarios ({{ post.comments|length }})</h3>
+  {% if current_user.is_authenticated %}
+  <form method="post" action="{{ url_for('add_comment', post_id=post.id) }}" class="comment-form">
+    {{ avatar(current_user, 36) }}
+    <textarea name="content" rows="2" maxlength="500" placeholder="Escribe un comentario..." required></textarea>
+    <button class="btn">Enviar</button>
+  </form>
+  {% else %}
+  <p class="muted"><a href="{{ url_for('login') }}">Inicia sesión</a> para comentar.</p>
+  {% endif %}
+
+  {% for c in post.comments %}
+  <div class="comment">
+    {{ avatar(c.author, 34) }}
+    <div class="comment-body">
+      <div><a href="{{ url_for('profile', username=c.author.username) }}"><strong>{{ c.author.name }}</strong></a>
+        <span class="muted small"> · {{ c.created_at|fecha }}</span></div>
+      <p>{{ c.content }}</p>
+    </div>
+    {% if current_user.is_authenticated and (current_user.id == c.user_id or current_user.id == post.user_id or current_user.is_admin) %}
+    <form method="post" action="{{ url_for('delete_comment', comment_id=c.id) }}">
+      <button class="icon-btn muted" title="Eliminar comentario">{{ icon('trash', 16) }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}
