@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}Buscar · {{ blog_name }}{% endblock %}
+{% block content %}<header class="page-head"><div><h1>Buscar noticias</h1><p class="muted">Encuentra publicaciones por título o resumen.</p></div><form class="search" method="get">{{ icon('search', 16) }}<input name="q" value="{{ texto }}" placeholder="Escribe al menos 2 caracteres"></form></header><div class="grid">{% for noticia in noticias %}<article class="card post-card"><h2><a href="{{ url_for('publico.noticia', anio=noticia.fecha_publicacion.year, mes=noticia.fecha_publicacion.month, slug=noticia.slug) }}">{{ noticia.titulo }}</a></h2><p>{{ noticia.resumen }}</p></article>{% else %}<div class="card empty"><h3>No se encontraron resultados</h3><p class="muted">Prueba con otra palabra.</p></div>{% endfor %}</div>{% endblock %}

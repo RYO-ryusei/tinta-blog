@@ -1,0 +1,49 @@
+{% from "_macros.html" import icon %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ blog_name }}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ blog_tagline }}{% endblock %}">
+  <meta property="og:site_name" content="{{ blog_name }}">
+  <meta property="og:title" content="{% block og_title %}{{ blog_name }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ blog_tagline }}{% endblock %}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="topbar"><button class="icon-btn" data-toggle-sidebar aria-label="Menú">{{ icon('menu', 22) }}</button><a class="topbar-brand" href="{{ url_for('publico.portada') }}">{{ blog_name }}</a></div>
+  <div class="overlay" data-overlay></div>
+  <aside class="sidebar" data-sidebar>
+    <a class="brand" href="{{ url_for('publico.portada') }}"><span class="logo">{{ icon('drop', 24) }}</span><span><strong>{{ blog_name }}</strong><small>{{ blog_tagline }}</small></span></a>
+    <nav>
+      <p class="nav-label">Explorar</p>
+      <a class="nav-link {% if request.endpoint == 'publico.portada' %}active{% endif %}" href="{{ url_for('publico.portada') }}">{{ icon('home') }} Inicio</a>
+      <a class="nav-link {% if request.endpoint == 'publico.buscar' %}active{% endif %}" href="{{ url_for('publico.buscar') }}">{{ icon('search') }} Buscar</a>
+      <a class="nav-link {% if request.endpoint == 'publico.acerca' %}active{% endif %}" href="{{ url_for('publico.acerca') }}">{{ icon('file') }} Acerca de</a>
+      <a class="nav-link {% if request.endpoint == 'publico.contacto' %}active{% endif %}" href="{{ url_for('publico.contacto') }}">{{ icon('message') }} Contacto</a>
+      {% if current_user %}
+        <p class="nav-label">Mi cuenta</p>
+        <a class="nav-link {% if request.endpoint == 'panel.inicio' %}active{% endif %}" href="{{ url_for('panel.inicio') }}">{{ icon('user') }} Panel editorial</a>
+        {% if current_user.rol.value in ['administrador','editor','autor'] %}<a class="nav-link" href="{{ url_for('panel.nueva_noticia') }}">{{ icon('plus') }} Nueva noticia</a>{% endif %}
+        {% if current_user.rol.value in ['administrador','editor'] %}<a class="nav-link" href="{{ url_for('panel.moderacion') }}">{{ icon('message') }} Moderación</a>{% endif %}
+        {% if current_user.rol.value == 'administrador' %}<a class="nav-link" href="{{ url_for('panel.usuarios') }}">{{ icon('users') }} Usuarios</a><a class="nav-link" href="{{ url_for('panel.secciones') }}">{{ icon('tag') }} Secciones</a><a class="nav-link" href="{{ url_for('panel.auditoria') }}">{{ icon('shield') }} Auditoría</a>{% endif %}
+      {% else %}
+        <p class="nav-label">Cuenta</p>
+        <a class="nav-link {% if request.endpoint == 'auth.registro' %}active{% endif %}" href="{{ url_for('auth.registro') }}">{{ icon('user-plus') }} Crear cuenta</a>
+        <a class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}">{{ icon('log-in') }} Ingresar</a>
+      {% endif %}
+    </nav>
+    <div class="side-footer">
+      <button class="nav-link" data-toggle-theme>{{ icon('moon') }} Modo oscuro</button>
+      {% if current_user %}<div class="user-card"><span class="user-info"><span><strong>{{ current_user.nombre }}</strong><small>{{ current_user.rol.value }}</small></span></span><form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="icon-btn" title="Cerrar sesión">{{ icon('log-out') }}</button></form></div>{% endif %}
+    </div>
+  </aside>
+  <main class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}{% for categoria, mensaje in messages %}<div class="flash {{ 'ok' if categoria == 'success' else categoria }}">{{ mensaje }}</div>{% endfor %}{% endwith %}
+    <div class="layout {% if request.endpoint == 'publico.portada' %}with-right{% endif %}"><div class="main-col">{% block content %}{% endblock %}</div></div>
+  </main>
+  <script src="{{ url_for('static', filename='theme.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
